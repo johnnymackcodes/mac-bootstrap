@@ -7,13 +7,13 @@ This repo exists for one reason: so you can `curl | bash` from any new Mac (incl
 ## One-liner for a fresh Mac
 
 ```bash
-mkdir -p ~/setup && \
+mkdir -p ~/.local/state/mac-config && \
   curl -fsSL https://raw.githubusercontent.com/johnnymackcodes/mac-bootstrap/main/stage-0.sh \
-    -o ~/setup/stage-0.sh && \
-  bash ~/setup/stage-0.sh --hostname mac-mini-01 --tailscale-key tskey-auth-...
+    -o ~/.local/state/mac-config/stage-0.sh && \
+  bash ~/.local/state/mac-config/stage-0.sh --tailscale-key tskey-auth-...
 ```
 
-Replace `mac-mini-01` with your machine's name and `tskey-auth-...` with a pre-authorized Tailscale key from https://login.tailscale.com/admin/settings/keys.
+Replace `tskey-auth-...` with a pre-authorized Tailscale key from https://login.tailscale.com/admin/settings/keys. The box keeps its own hostname by default (minis and MBPs alike); pass `--hostname NAME` only to rename it.
 
 ## What stage-0.sh does
 
@@ -21,7 +21,7 @@ Replace `mac-mini-01` with your machine's name and `tskey-auth-...` with a pre-a
 2. Installs Homebrew
 3. Installs `gh` (GitHub CLI)
 4. Walks you through `gh auth login` (browser device-code flow)
-5. Clones the private `johnnymackcodes/mac-config` repo to `~/code/mac-config`
+5. Clones the private `johnnymackcodes/mac-config` repo to `~/Projects/mac-config`
 6. Creates a `~/.mac-config` compatibility symlink
 7. Chains into `bootstrap.sh` which provisions the machine
 
@@ -36,7 +36,7 @@ If the script someday needs a secret (e.g., a default Tailscale auth key), this 
 The canonical source is `johnnymackcodes/mac-config:scripts/stage-0.sh`. This repo's `stage-0.sh` is a published copy. Updates flow one direction:
 
 ```bash
-cd ~/code/mac-config
+cd ~/Projects/mac-config
 ~/.mac-config/scripts/publish-stage-0.sh
 ```
 

@@ -4,13 +4,15 @@
 # Remote-friendly: designed to be fetched via curl over Screens 5.
 # On the new mini's Terminal:
 #
-#   mkdir -p ~/Mack2OS/setup && \
+#   mkdir -p ~/.local/state/mac-config && \
 #     curl -fsSL https://raw.githubusercontent.com/johnnymackcodes/mac-bootstrap/main/stage-0.sh \
-#       -o ~/Mack2OS/setup/stage-0.sh && \
-#     bash ~/Mack2OS/setup/stage-0.sh --hostname mac-mini-01 --tailscale-key tskey-auth-...
+#       -o ~/.local/state/mac-config/stage-0.sh && \
+#     bash ~/.local/state/mac-config/stage-0.sh --tailscale-key tskey-auth-...
+#
+# --hostname is optional: omit it to keep the machine's current name.
 #
 # Flags (all passed through to bootstrap.sh):
-#   --hostname NAME       set ComputerName/HostName/LocalHostName
+#   --hostname NAME       set ComputerName/HostName/LocalHostName (optional)
 #   --tailscale-key KEY   pre-authorized Tailscale auth key
 #   --editor              this machine EDITS the config
 
@@ -18,9 +20,9 @@ set -e
 
 GITHUB_USER="johnnymackcodes"
 CONFIG_REPO="mac-config"
-MACK2OS="$HOME/Mack2OS"
-CODE_DIR="$MACK2OS/code"
-REPO_DIR="$CODE_DIR/$CONFIG_REPO"
+DEV_ROOT="$HOME/Projects"
+REPO_DIR="$DEV_ROOT/$CONFIG_REPO"
+STATE_DIR="$HOME/.local/state/mac-config"
 COMPAT_LINK="$HOME/.mac-config"
 
 PASSTHROUGH_ARGS=("$@")
@@ -28,8 +30,8 @@ PASSTHROUGH_ARGS=("$@")
 say() { printf '\033[36m[stage-0]\033[0m %s\n' "$*"; }
 ask() { printf '\033[33m[stage-0]\033[0m %s ' "$*"; read -r REPLY; }
 
-# Ensure ~/Mack2OS structure exists (minimum: setup and code)
-mkdir -p "$MACK2OS/setup" "$CODE_DIR"
+# Ensure the dev root and the bootstrapper's runtime dir exist
+mkdir -p "$DEV_ROOT" "$STATE_DIR/setup"
 
 # 1. Xcode Command Line Tools (gives us git)
 if ! xcode-select -p >/dev/null 2>&1; then
@@ -69,7 +71,7 @@ if ! gh auth status >/dev/null 2>&1; then
 fi
 say "GitHub auth OK ($(gh api user --jq .login))"
 
-# 5. Clone repo to ~/Mack2OS/code/mac-config
+# 5. Clone repo to ~/Projects/mac-config
 if [[ ! -d "$REPO_DIR/.git" ]]; then
   say "Step 5: Cloning $GITHUB_USER/$CONFIG_REPO -> $REPO_DIR ..."
   gh repo clone "$GITHUB_USER/$CONFIG_REPO" "$REPO_DIR"
@@ -97,19 +99,20 @@ cat <<EOF
 Stage 0 complete.
 ================================================================
 
-Layout root:    $MACK2OS
+Dev root:       $DEV_ROOT       (repos, top level)
 Repo:           $REPO_DIR
 Compat symlink: $COMPAT_LINK -> $REPO_DIR
-This script:    $MACK2OS/setup/stage-0.sh
+Runtime files:  $STATE_DIR
+This script:    $STATE_DIR/stage-0.sh
 
 Next: run bootstrap.sh with the flags you want.
 
   $REPO_DIR/scripts/bootstrap.sh ${PASSTHROUGH_ARGS[*]:-[--hostname NAME] [--tailscale-key KEY] [--editor]}
 
-Examples:
-  $REPO_DIR/scripts/bootstrap.sh --hostname mac-mini-01
-  $REPO_DIR/scripts/bootstrap.sh --hostname mac-mini-02 --tailscale-key tskey-auth-xxx
-  $REPO_DIR/scripts/bootstrap.sh --hostname mothership --editor
+Examples (--hostname optional — omit to keep the current name):
+  $REPO_DIR/scripts/bootstrap.sh                                 # agent box, keep name
+  $REPO_DIR/scripts/bootstrap.sh --tailscale-key tskey-auth-xxx  # agent box, join tailnet
+  $REPO_DIR/scripts/bootstrap.sh --editor                        # MBP you edit config from
 
 ================================================================
 EOF
