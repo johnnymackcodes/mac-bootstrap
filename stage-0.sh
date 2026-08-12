@@ -105,22 +105,24 @@ Compat symlink: $COMPAT_LINK -> $REPO_DIR
 Runtime files:  $STATE_DIR
 This script:    $STATE_DIR/stage-0.sh
 
-Next: run bootstrap.sh with the flags you want.
+Next: this script will offer to run bootstrap.sh for you (the step that
+installs iTerm/Slack/etc., links dotfiles, and sets up launch agents).
+If you skip the prompt, finish it yourself with:
 
-  $REPO_DIR/scripts/bootstrap.sh ${PASSTHROUGH_ARGS[*]:-[--hostname NAME] [--tailscale-key KEY] [--editor]}
+  $REPO_DIR/scripts/bootstrap.sh ${PASSTHROUGH_ARGS[*]:-[--editor]}
 
-Examples (--hostname optional — omit to keep the current name):
-  $REPO_DIR/scripts/bootstrap.sh                                 # agent box, keep name
-  $REPO_DIR/scripts/bootstrap.sh --tailscale-key tskey-auth-xxx  # agent box, join tailnet
-  $REPO_DIR/scripts/bootstrap.sh --editor                        # MBP you edit config from
+  # bare        → agent box, keeps current hostname
+  # --editor    → an MBP you edit the config from (no auto-pull / power tweaks)
 
 ================================================================
 EOF
 
-# Auto-chain if flags were provided
-if [[ ${#PASSTHROUGH_ARGS[@]} -gt 0 ]]; then
-  ask "Args were provided — chain straight into bootstrap.sh now? [Y/n]"
-  case "${REPLY:-Y}" in
-    [yY]*|"") exec "$REPO_DIR/scripts/bootstrap.sh" "${PASSTHROUGH_ARGS[@]}" ;;
-  esac
-fi
+# Chain into bootstrap.sh — this is what actually provisions the machine
+# (brew bundle installs iTerm/Slack/etc., dotfiles, shell, launch agents).
+# Defaults to yes; runs with whatever flags you passed stage-0 (e.g. --editor).
+ask "Run bootstrap.sh now to finish provisioning? [Y/n]"
+case "${REPLY:-Y}" in
+  [yY]*|"") exec "$REPO_DIR/scripts/bootstrap.sh" "${PASSTHROUGH_ARGS[@]}" ;;
+  *) say "Skipped. Finish it yourself when ready:"
+     say "  $REPO_DIR/scripts/bootstrap.sh ${PASSTHROUGH_ARGS[*]}" ;;
+esac
